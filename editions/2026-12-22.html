@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<script data-goatcounter="https://quantumdaily.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<title>The Quantum Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: wide digital broadsheet. 12-col front page (lead + rail), ranked "standings" for papers,
+   compact departments for news and the calendar. Blackletter nameplate, Newsreader for news type,
+   Plex Mono for the vernacular of the field (arXiv IDs, scite counts, dates). */
+:root {
+  /* Single deliberate look: a sheet of newsprint lying on a desk, in light and dark app themes alike. */
+  --desk: #cfc8b8;
+  --paper: #f3eee1;           /* newsprint */
+  --paper-2: #e8e0cc;
+  --ink: #1b1a17;
+  --ink-2: #55514a;
+  --rule: #b8af9c;
+  --accent: #a3201b;          /* arXiv red, printed */
+  --accent-ink: #f3eee1;
+  --live: #1d6b4f;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --f-plate: "UnifrakturMaguntia", "Old English Text MT", "Times New Roman", serif;
+  --f-head: "Newsreader", "Iowan Old Style", "Georgia", serif;
+  --f-body: "Newsreader", "Iowan Old Style", "Georgia", serif;
+  --f-label: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--desk); color: var(--ink);
+  font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  font-optical-sizing: auto;
+  margin: 0; padding-inline: 20px; padding-block: 24px 48px;
+}
+.sheet {
+  max-width: 1320px; margin: 0 auto; padding: 8px 40px 36px;
+  background-color: var(--paper);
+  background-image: var(--grain), radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(130, 100, 45, .10) 100%);
+  box-shadow: 0 1px 2px rgba(40, 30, 10, .18), 0 10px 30px rgba(40, 30, 10, .18);
+}
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 2px; }
+a:hover { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, h4 { font-family: var(--f-head); text-wrap: pretty; margin: 0; }  /* fill each line; only the last may be shorter */
+p { margin: 0 0 .7em; }
+.mono { font-family: var(--f-data); font-size: .78em; letter-spacing: 0; }
+.label { font-family: var(--f-label); font-weight: 600; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.kicker { color: var(--accent); }
+.muted { color: var(--ink-2); }
+
+/* ---------- Masthead ---------- */
+.folio { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--ink); padding-block: 10px 6px; color: var(--ink-2); }
+.plate-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 24px; padding-block: 10px 6px; }
+.plate { font-family: var(--f-plate); font-weight: 400; font-size: clamp(46px, 8.2vw, 112px); line-height: 1; text-align: center; letter-spacing: .005em; white-space: nowrap; }
+.ear { border: 1px solid var(--ink); padding: 8px 10px; max-width: 230px; font-size: .86rem; line-height: 1.3; }
+.ear.right { justify-self: end; text-align: right; }
+.ear .big { font-family: var(--f-head); font-weight: 700; font-size: 1.35rem; display: block; line-height: 1.1; }
+.motto { text-align: center; font-style: italic; color: var(--ink-2); font-size: .95rem; margin-top: -2px; }
+.index { border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding-block: 8px; margin-block: 10px 22px;
+  font-size: .92rem; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.index b { font-family: var(--f-label); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.note { font-style: italic; color: var(--ink-2); font-size: .95rem; margin: -8px 0 18px; }
+
+/* ---------- Front page ---------- */
+.front { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 34px; }
+.lead h1 { font-weight: 700; font-size: clamp(34px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -.012em; margin-block: 6px 12px; font-variation-settings: "opsz" 72; }
+.lead .deck { font-size: 1.28rem; font-style: italic; line-height: 1.35; color: var(--ink-2); margin-bottom: 12px; }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border-block: 1px solid var(--rule); padding-block: 7px; margin-bottom: 14px; font-size: .9rem; }
+.lead .body { columns: 2 260px; column-gap: 30px; column-rule: 1px solid var(--rule); hyphens: auto; text-align: justify; }
+.lead .body p:first-child::first-letter { float: left; font-family: var(--f-head); font-weight: 800; font-size: 4.3em; line-height: .82; padding: 6px 8px 0 0; color: var(--accent); }
+.rail { border-left: 1px solid var(--ink); padding-left: 26px; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.rail section + section { border-top: 1px solid var(--rule); padding-top: 18px; }
+.rail h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.second h3 { font-size: 1.4rem; line-height: 1.12; font-weight: 700; margin-block: 4px 6px; }
+.second p { font-size: .95rem; }
+
+/* deadlines */
+.dl { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dl li { display: grid; grid-template-columns: 54px minmax(0,1fr); gap: 10px; align-items: start; font-size: .9rem; line-height: 1.3; }
+.cd { font-family: var(--f-data); font-size: .72rem; text-align: center; border: 1px solid var(--ink-2); padding: 3px 0 2px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cd b { display: block; font-size: 1.05rem; font-family: var(--f-head); }
+.cd.soon { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ---------- scite badge & confidence ---------- */
+.sc { display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--f-data); font-size: .76rem; border: 1px solid var(--accent); color: var(--accent); padding: 0 6px; border-radius: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sc b { font-weight: 600; font-size: .9rem; }
+.sc i { font-style: normal; font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.sc.live { background: var(--live); border-color: var(--live); color: var(--paper); }
+.conf { font-family: var(--f-label); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.conf .dots { letter-spacing: 1px; color: var(--ink); }
+
+/* ---------- Sections ---------- */
+.dept { margin-top: 40px; }
+.flag { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--ink); padding-block: 6px 5px; margin-bottom: 18px; }
+.flag h2 { font-size: 1.9rem; font-weight: 800; font-style: italic; letter-spacing: -.01em; }
+
+/* picks: featured pair then a ruled grid */
+.feat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 30px; margin-bottom: 22px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px 30px; }
+.paper { min-width: 0; display: grid; grid-template-columns: 46px minmax(0,1fr); gap: 0 12px; align-content: start; }
+.feat .paper + .paper, .grid3 .paper:not(:nth-child(3n+1)) { border-left: 1px solid var(--rule); padding-left: 22px; }
+.rank { font-family: var(--f-head); font-style: italic; font-weight: 300; font-size: 2.6rem; line-height: .9; color: var(--ink-2); font-variant-numeric: lining-nums; }
+.paper h3 { font-size: 1.22rem; line-height: 1.16; font-weight: 700; margin-bottom: 5px; }
+.feat .paper h3 { font-size: 1.5rem; }
+.paper .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: .82rem; color: var(--ink-2); margin-bottom: 7px; }
+.paper .sum { font-size: .95rem; hyphens: auto; }
+.feat .sum { font-size: 1rem; columns: 1; }
+.tag-you { font-family: var(--f-label); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 1px 5px; }
+.also { margin-top: 18px; padding-top: 10px; border-top: 1px dotted var(--rule); font-size: .92rem; }
+
+.yours { margin-top: 30px; background: var(--paper-2); padding: 18px 22px 8px; }
+.yours h3.label { margin-bottom: 12px; }
+.yours ul { list-style: none; margin: 0; padding: 0; columns: 2 300px; column-gap: 30px; }
+.yours li { break-inside: avoid; margin-bottom: 12px; font-size: .93rem; }
+.yours li b { font-family: var(--f-head); font-size: 1.02rem; }
+
+/* settled table */
+.tbl-wrap { overflow-x: auto; }
+table.settled { width: 100%; border-collapse: collapse; font-size: .93rem; font-variant-numeric: tabular-nums; }
+.settled th { font-family: var(--f-label); font-weight: 600; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); text-align: left; padding: 0 8px 6px; border-bottom: 1px solid var(--ink); }
+.settled td { padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.settled td.n { font-family: var(--f-data); font-size: .8rem; white-space: nowrap; }
+.bar { display: inline-block; height: 7px; background: var(--accent); vertical-align: middle; margin-left: 6px; opacity: .8; }
+.settled .flagcell { font-family: var(--f-label); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.scorecard { margin: 14px 0 0; padding: 10px 0 0; font-size: .95rem; border-top: 1px dotted var(--rule); }
+.sleepers { margin-top: 20px; }
+
+/* news */
+.news { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px 30px; }
+.item { min-width: 0; }
+.item h3 { font-size: 1.2rem; line-height: 1.15; font-weight: 700; margin-block: 3px 5px; }
+.item p { font-size: .94rem; }
+.item.major { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); gap: 8px 30px; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+.item.major h3 { font-size: clamp(26px, 3vw, 38px); line-height: 1.05; }
+.item.major p { font-size: 1.02rem; }
+.item .src { font-size: .8rem; color: var(--ink-2); }
+.briefs { margin-top: 16px; font-size: .92rem; border-top: 1px dotted var(--rule); padding-top: 10px; }
+.briefs b { font-family: var(--f-label); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; margin-right: 6px; }
+
+/* calendar */
+.cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 26px; font-size: .9rem; }
+.ev { display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 8px; line-height: 1.3; border-top: 1px solid var(--rule); padding-top: 7px; }
+.ev .when { font-family: var(--f-data); font-size: .74rem; color: var(--ink-2); }
+.cal-new { margin-top: 12px; font-size: .88rem; color: var(--ink-2); font-style: italic; }
+
+/* weekly */
+.week-score { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
+.day { border-top: 2px solid var(--ink); padding-top: 6px; font-size: .88rem; }
+.day b { font-family: var(--f-head); font-size: 1.5rem; display: block; line-height: 1.1; }
+
+/* live scirate widget */
+.livebox h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.livebox .status { font-family: var(--f-data); font-size: .7rem; color: var(--ink-2); font-weight: 400; }
+.livebox ol { margin: 6px 0 8px; padding-left: 0; list-style: none; display: grid; gap: 5px; font-size: .86rem; }
+.livebox ol li { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 8px; align-items: baseline; line-height: 1.25; }
+.livebox ol li .s { font-family: var(--f-data); font-weight: 600; color: var(--live); text-align: right; }
+.livebox ol li .ours { font-family: var(--f-data); font-size: .68rem; color: var(--ink-2); white-space: nowrap; }
+.livebox .empty { font-size: .86rem; color: var(--ink-2); }
+.btn { font-family: var(--f-label); font-weight: 600; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--paper); border: 0; padding: 7px 12px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.steps { margin: 10px 0 0; padding-left: 18px; font-size: .86rem; display: grid; gap: 6px; }
+#paste { width: 100%; min-height: 54px; font-family: var(--f-data); font-size: .72rem; background: var(--paper-2); color: var(--ink); border: 1px dashed var(--ink-2); padding: 6px; resize: vertical; }
+.bm { display: inline-block; font-family: var(--f-label); font-weight: 600; font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); padding: 2px 8px; text-decoration: none; cursor: grab; }
+details.install { font-size: .82rem; margin-top: 8px; color: var(--ink-2); }
+details.install summary { cursor: pointer; }
+.msg { font-size: .82rem; margin-top: 6px; }
+.msg.err { color: var(--accent); }
+.msg.ok { color: var(--live); }
+
+footer.colophon { margin-top: 44px; border-top: 3px double var(--ink); padding-top: 10px; font-size: .82rem; color: var(--ink-2); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .grid3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .grid3 .paper:not(:nth-child(3n+1)) { border-left: 0; padding-left: 0; }
+  .grid3 .paper:nth-child(2n) { border-left: 1px solid var(--rule); padding-left: 22px; }
+  .news { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 820px) {
+  body { padding-inline: 16px; padding-block: 12px 32px; font-size: 16px; }
+  .sheet { padding: 6px 16px 24px; }
+  .plate-row { grid-template-columns: minmax(0,1fr); }
+  .plate { white-space: normal; }
+  .ear, .ear.right { justify-self: stretch; max-width: none; text-align: left; }
+  .front, .feat, .grid3, .news, .item.major { grid-template-columns: minmax(0,1fr); }
+  .rail { border-left: 0; padding-left: 0; border-top: 3px double var(--ink); padding-top: 18px; }
+  .feat .paper + .paper, .grid3 .paper:nth-child(n) { border-left: 0; padding-left: 0; }
+  .feat .paper + .paper { margin-top: 20px; }
+  .lead .body { text-align: left; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sc { transition: background-color .4s, color .4s; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-size: 11pt; padding: 0; background: none; }
+  .sheet { box-shadow: none; padding: 0; background: none; }
+  .livebox .controls, details.install { display: none; }
+  .paper, .item, .ev, .yours li { break-inside: avoid; }
+  .dept { break-before: auto; }
+}
+
+/* added: two-column picks, "why here" line, about section */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 26px 30px; }
+.grid2 .paper:nth-child(2n) { border-left: 1px solid var(--rule); padding-left: 22px; }
+.why { font-size: .88rem; font-style: italic; color: var(--ink-2); margin-bottom: 6px; }
+.why .label { font-style: normal; color: var(--accent); margin-right: 4px; font-size: .64rem; }
+.index .howto { margin-left: auto; font-family: var(--f-label); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.about-cols { columns: 3 300px; column-gap: 32px; column-rule: 1px solid var(--rule); }
+.about-item { break-inside: avoid; margin-bottom: 18px; font-size: .93rem; }
+.about-item h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 6px; }
+.legend { list-style: none; margin: 0 0 .7em; padding: 0; display: grid; gap: 7px; }
+.legend li { line-height: 1.35; }
+.legend .sc, .legend .conf { margin-right: 6px; }
+@media (max-width: 820px) {
+  .grid2 { grid-template-columns: minmax(0,1fr); }
+  .grid2 .paper:nth-child(2n) { border-left: 0; padding-left: 0; }
+  .index .howto { margin-left: 0; }
+}
+
+/* weekly review */
+.weekly .essay { margin-bottom: 26px; }
+.weekly .essay h1 { font-size: clamp(30px, 3.8vw, 50px); }
+.weekly .essay .body { columns: 3 260px; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 26px 30px; border-top: 1px solid var(--ink); padding-top: 18px; }
+.feature { min-width: 0; }
+.features .feature:nth-child(2n) { border-left: 1px solid var(--rule); padding-left: 22px; }
+.feature h3 { font-size: 1.45rem; line-height: 1.12; font-weight: 700; margin-block: 4px 6px; }
+.feature .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: .82rem; color: var(--ink-2); margin-bottom: 8px; }
+.feature .sum { font-size: .97rem; hyphens: auto; }
+.reception { background: var(--paper-2); padding: 10px 14px 4px; margin-top: 4px; }
+.reception h4 { margin: 0 0 6px; color: var(--accent); }
+.reception ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .88rem; line-height: 1.35; }
+.numbers { margin-top: 26px; }
+.numbers .flag { border-top-width: 2px; }
+.numbers-h { font-size: 1.3rem; font-weight: 800; font-style: italic; }
+@media (max-width: 820px) {
+  .features { grid-template-columns: minmax(0,1fr); }
+  .features .feature:nth-child(2n) { border-left: 0; padding-left: 0; }
+}
+
+/* archive link + archive calendar */
+.archive-link { margin: 0 0 8px; font-family: var(--f-label); font-weight: 600; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+.archive-link a { color: var(--accent); }
+.arch-month { margin-bottom: 26px; }
+.arch-month h3 { font-size: 1.3rem; font-style: italic; font-weight: 700; margin-bottom: 8px; }
+.week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.week.head { margin-bottom: 4px; color: var(--ink-2); }
+.slot { min-width: 0; min-height: 92px; padding: 6px 8px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 3px; text-decoration: none; }
+.slot .num { font-family: var(--f-head); font-weight: 700; font-size: 1.15rem; line-height: 1; }
+.slot .hl { font-size: .8rem; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.slot .wk { font-family: var(--f-label); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.slot.has { border-color: var(--ink); background: var(--paper); }
+.slot.has:hover { background: var(--paper-2); color: var(--ink); }
+.slot.none { color: var(--ink-2); }
+.slot.none .hl { font-style: italic; }
+.slot.out { border-style: dashed; opacity: .45; }
+@media (max-width: 600px) {
+  .slot { min-height: 54px; padding: 4px 5px; }
+  .slot .hl { display: none; }
+}
+.slot.future { color: var(--ink-2); opacity: .55; }
+
+/* ---------- v3: news-led front page, top-8 papers, trending ---------- */
+.front-main { min-width: 0; }
+.seconds { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 26px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--ink); }
+.seconds .second h3 { font-size: 1.3rem; }
+.convo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: .9rem; line-height: 1.35; }
+.convo li .label { display: block; font-size: .64rem; margin-bottom: 1px; }
+.convo li b { font-family: var(--f-head); font-size: 1.02rem; }
+
+.top-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 30px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+.paper.top h3 { font-size: 1.85rem; line-height: 1.1; }
+.paper.top .rank { font-size: 3.2rem; color: var(--accent); }
+.paper.top .sum { columns: 2 260px; column-gap: 26px; column-rule: 1px solid var(--rule); font-size: 1rem; }
+.top-aside { border-left: 1px solid var(--ink); padding-left: 22px; min-width: 0; }
+.top-aside .livebox h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.grid2 .paper h3 { font-size: 1.32rem; }
+
+.trend-intro { font-size: 1rem; max-width: 70ch; }
+.trends { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px 28px; margin-bottom: 22px; }
+.trend { min-width: 0; border-top: 2px solid var(--ink); padding-top: 8px; font-size: .93rem; }
+.trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.trend-head h3 { font-size: 1.2rem; font-weight: 700; }
+.trend-nums { display: flex; align-items: center; gap: 10px; color: var(--ink-2); margin: 4px 0 6px; flex-wrap: wrap; }
+.trend .src { font-size: .82rem; color: var(--ink-2); }
+.heat { font-family: var(--f-label); font-weight: 600; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; padding: 1px 6px; border: 1px solid var(--ink-2); color: var(--ink-2); white-space: nowrap; }
+.heat-hot, .heat-rising { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.heat-cooling { border-style: dashed; }
+.spark { display: block; flex: none; }
+.spark-area { fill: var(--paper-2); }
+.spark-line { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.spark-dot { fill: var(--accent); }
+.tgrid { display: grid; gap: 0; font-size: .86rem; overflow-x: auto; }
+.trow { display: grid; grid-template-columns: minmax(150px, 1.4fr) 100px 60px 110px 90px; align-items: center; gap: 12px; padding-block: 4px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.trow.thead { border-bottom: 1px solid var(--ink); color: var(--ink-2); }
+.trow .tname { font-family: var(--f-head); font-weight: 600; }
+@media (max-width: 820px) {
+  .top-row { grid-template-columns: minmax(0, 1fr); }
+  .top-aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--ink); padding-top: 14px; }
+  .trow { grid-template-columns: minmax(120px, 1fr) 90px 40px 80px; }
+  .trow > :last-child { display: none; }
+}
+
+/* ---------- v4 ---------- */
+/* "In this issue": no rule under it, visible separators between items */
+.index { border-bottom: 0; padding-bottom: 4px; gap: 4px 0; }
+.index b { margin-right: 14px; }
+.index > span + span::before { content: "—"; color: var(--accent); margin-inline: 12px; font-weight: 600; }
+.index .howto { padding-left: 18px; }
+
+/* deadline urgency: filled < 7 days, tinted < 30 days, empty otherwise */
+.cd.urgent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.cd.soon { background: color-mix(in srgb, var(--accent) 16%, var(--paper)); color: var(--ink); border-color: var(--accent); }
+
+/* yesterday, settled: compact list under the live box */
+.settled-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.settled-box h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.settled-box .status { font-family: var(--f-data); font-size: .7rem; color: var(--ink-2); font-weight: 400; }
+.settled-box ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .84rem; }
+.settled-box li { display: grid; grid-template-columns: 18px auto minmax(0,1fr); gap: 2px 8px; align-items: baseline; line-height: 1.25; }
+.settled-box li .r { font-family: var(--f-data); color: var(--ink-2); }
+.settled-box li .ours { grid-column: 3; font-family: var(--f-data); font-size: .66rem; color: var(--ink-2); }
+.settled-box .scorecard { font-size: .84rem; }
+
+/* "Worth a second look": as many columns as items (1–3) */
+.sleepers { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.sleepers h3.label { margin-bottom: 12px; }
+.gridn { display: grid; gap: 22px 30px; }
+.gridn.cols-1 { grid-template-columns: minmax(0,1fr); }
+.gridn.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.gridn.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.gridn .paper + .paper { border-left: 1px solid var(--rule); padding-left: 22px; }
+.gridn.cols-1 .sum { columns: 2 280px; column-gap: 26px; }
+
+/* industry briefs: one per line */
+.briefs ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.briefs li { padding-left: 14px; position: relative; }
+.briefs li::before { content: "■"; position: absolute; left: 0; top: .1em; font-size: .6em; color: var(--accent); }
+
+/* the paper ends with its footer; the reader's guide sits below it, on the desk, as page furniture */
+footer.colophon p { margin: 0 0 10px; }
+footer.colophon .archive-link { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: .9rem; }
+.about-page { max-width: 1100px; margin: 64px auto 0; padding-inline: 8px; font-family: "IBM Plex Sans", system-ui, -apple-system, "Helvetica Neue", sans-serif; color: var(--ink); }
+.about-page .dept { margin-top: 0; }
+.about-page .flag { border-top: 1px solid var(--ink-2); border-bottom: 0; padding-top: 14px; }
+.about-page .flag h2 { font-family: "IBM Plex Sans", system-ui, sans-serif; font-style: normal; font-weight: 600; font-size: 1.15rem; letter-spacing: 0; }
+.about-page .about-cols { column-rule-color: color-mix(in srgb, var(--ink-2) 35%, transparent); }
+.about-page .about-item { font-size: .86rem; line-height: 1.5; }
+.about-page .about-item h3 { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: .92rem; font-weight: 600; }
+@media (max-width: 820px) {
+  .gridn.cols-2, .gridn.cols-3 { grid-template-columns: minmax(0,1fr); }
+  .gridn .paper + .paper { border-left: 0; padding-left: 0; }
+  .index > span + span::before { margin-inline: 8px; }
+}
+.trow { grid-template-columns: minmax(150px, 1.4fr) 100px 54px 110px 84px 84px 84px; }
+@media (max-width: 820px) { .trow { grid-template-columns: minmax(120px, 1fr) 90px 40px 80px; } .trow > :nth-child(n+5) { display: none; } }
+.plate-row { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+
+/* v5: line under "In this issue" back; papers run on beside the side column */
+.index { border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.top-row { align-items: start; }
+.top-main { min-width: 0; display: grid; gap: 22px; }
+.stack { display: grid; gap: 22px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.stack .paper h3 { font-size: 1.32rem; }
+.stack .paper + .paper { padding-top: 20px; border-top: 1px solid var(--rule); }
+.stack .sum { columns: 2 260px; column-gap: 26px; column-rule: 1px solid var(--rule); }
+.stack:empty { display: none; }
+/* nameplate sits a little lower; subtitle tucked closer */
+.plate-row { padding-block: 22px 2px; }
+.motto { margin-top: -8px; }
+/* footer: sources on the left, credits on the right */
+.colo-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: start; }
+.colo-row p { margin: 0; }
+.credits { display: grid; gap: 2px; text-align: right; font-family: var(--f-label); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 820px) { .colo-row { grid-template-columns: minmax(0, 1fr); } .credits { text-align: left; white-space: normal; } }
+/* folio: date always centred, whatever the length of the volume label on the left */
+.folio { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; }
+.folio > :first-child { justify-self: start; }
+.folio > :nth-child(2) { justify-self: center; text-align: center; }
+.folio > :last-child { justify-self: end; text-align: right; }
+@media (max-width: 600px) { .folio { grid-template-columns: minmax(0, 1fr); } .folio > * { justify-self: center; text-align: center; } }
+/* archive: trial-volume letter in the top-right corner of the box */
+.slot { position: relative; }
+.slot .vol { position: absolute; top: 4px; right: 7px; font-family: var(--f-head); font-style: italic; font-weight: 600; font-size: 1rem; line-height: 1; color: var(--accent); }
+/* lead headline size follows its length */
+.lead h1.head.mid { font-size: clamp(30px, 4vw, 52px); }
+.lead h1.head.long { font-size: clamp(28px, 3.4vw, 46px); line-height: 1.04; }
+/* lead headline a touch larger than the first pass */
+.lead h1.head.mid { font-size: clamp(32px, 4.3vw, 56px); }
+.lead h1.head.long { font-size: clamp(30px, 3.8vw, 52px); }
+
+/* v6: three paper sizes, and a separate block for yesterday's missed papers */
+.papers-small { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.paper.small { grid-template-columns: 34px minmax(0,1fr); }
+.paper.small .rank { font-size: 1.9rem; }
+.paper.small h3 { font-size: 1.08rem; line-height: 1.18; }
+.paper.small .meta { font-size: .76rem; }
+.paper.small .why { font-size: .8rem; }
+.paper.small .sum { font-size: .86rem; line-height: 1.45; }
+.paper.small .sum p:nth-child(n+3) { display: none; }   /* keep the small ones brief */
+
+.sleepers { display: none; }   /* superseded by .second-look */
+.second-look { margin-top: 40px; padding: 16px 22px 8px; background: var(--paper-2); border-top: 3px double var(--ink); }
+.second-look > h3.label { margin-bottom: 12px; }
+.second-look .paper.mini { grid-template-columns: minmax(0,1fr); }
+.second-look .was { color: var(--ink-2); font-size: .64rem; margin-bottom: 3px; }
+.second-look .gridn .paper + .paper { border-left-color: color-mix(in srgb, var(--ink-2) 35%, transparent); }
+.second-look .gridn.cols-1 .sum { columns: 2 280px; }
+
+/* thin industry day: the one story and the briefs side by side, split by a short rule */
+.news-compact { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 44px; align-items: start; }
+.news.one { grid-template-columns: minmax(0, 1fr); }
+.briefs.side { margin-top: 0; padding-top: 0; border-top: 0; position: relative; }
+.briefs.side::before { content: ""; position: absolute; left: -22px; top: 12%; bottom: 12%; border-left: 1px solid var(--rule); }
+.briefs.side > b { display: block; margin-bottom: 6px; }
+@media (max-width: 820px) {
+  .news-compact { grid-template-columns: minmax(0, 1fr); }
+  .briefs.side { margin-top: 16px; padding-top: 10px; border-top: 1px dotted var(--rule); }
+  .briefs.side::before { display: none; }
+}
+.settled-box .record { font-size: .8rem; color: var(--ink-2); margin: 8px 0 0; padding-top: 8px; border-top: 1px dotted var(--rule); }
+
+/* masthead box: the AI note, a short inset rule, then "In this issue", between double rules */
+.issue-box { border-top: 3px double var(--ink); border-bottom: 3px double var(--ink); margin-block: 10px 22px; }
+.issue-box .index { position: relative; border: 0; margin: 0; padding-block: 8px; }
+.issue-box .index::before { content: ""; position: absolute; top: 0; left: 4%; right: 4%; border-top: 1px solid var(--ink); }
+.issue-box .ai-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-block: 8px; font-size: .88rem; color: var(--ink-2); }
+.issue-box .ai-note .label { font-size: .72rem; }
+.issue-box .ai-text { flex: 1 1 520px; min-width: 0; }
+.issue-box .howto { margin-left: auto; padding-left: 18px; font-family: var(--f-label); font-weight: 600; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); text-decoration: none; white-space: nowrap; }
+
+/* owner-only visitor line in the footer */
+footer.colophon .readers { margin: 12px 0 0; padding-top: 10px; border-top: 1px dotted var(--rule); font-size: .8rem; }
+footer.colophon .readers .label { color: var(--accent); margin-right: 6px; }
+
+</style>
+<div class="sheet"><header><div class="folio label"><span>Vol. I · No. 45 · Daily Edition</span><span>Tuesday 22 December 2026</span><span>Lausanne · quant-ph</span></div><div class="plate-row"><div><div class="plate">The Quantum Daily</div><div class="motto">All the qubits fit to print</div></div></div><div class="issue-box"><div class="ai-note"><span class="label kicker">An AI-written newspaper</span><span class="ai-text">Researched and written each morning by Claude, Anthropic’s AI model, from arXiv, SciRate and the news. Check sources before citing.</span><a class="howto" href="#about">How it is made →</a></div><nav class="index"><b>In this issue</b><span>Quanta’s account of the fall of the exponential time hypothesis, and what complexity theorists now expect to fall next</span><span>Meta sets the end of 2027 for its post-quantum migration; Go drops 256-bit curves from its default TLS key shares</span><span>Canada proposes CAD 200 million for phase 2 of its Quantum Champions programme</span><span>Industry: DOE’s FY 2027 quantum solicitation, Pasqal’s first sale in Asia, €9 million for a millikelvin control stack in Finland</span><span>Deadlines: Les Houches fault-tolerance workshop 24 December; QP 2027 28 December; QIP early-bird 31 December; QSec moves to 12 January</span><a class="howto" href="#about">How to read this paper →</a></nav></div><p class="note">arXiv’s Tuesday listing is late this morning; today’s papers and the Trending section will be added here once it appears.</p></header><div class="front"><div class="front-main"><article class="lead"><div class="label kicker">Complexity</div><h1 class="head mid">After the exponential time hypothesis, complexity theorists take stock</h1><p class="deck">Quanta reports how AI-found algorithms for 3SAT ended the field’s flagship hardness assumption, and what researchers now expect to fall. Disclosure: Anthropic, whose Claude writes this paper, announced one of the two refutations.</p><div class="byline"><span>E. Klarreich (Quanta); R. Impagliazzo, D. Lokshtanov, V. Vassilevska Williams, R. O’Donnell, E. Viola, R. Williams</span><a class="mono" href="https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/">Quanta Magazine · arXiv</a></div><div class="body"><p>On 21 December Quanta Magazine published Erica Klarreich’s account of how the exponential time hypothesis fell (<a href="https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/">Quanta</a>). ETH says that no algorithm solves 3SAT substantially faster than trying every assignment, and much of fine-grained complexity is conditioned on it. According to the article, OpenAI contacted Ryan Williams privately on 21 October and announced a subexponential algorithm for 3SAT, which also counts solutions, around 26 October; Anthropic, the company that makes Claude, announced a separate refutation within hours. An October preprint (<a href="https://arxiv.org/abs/2610.06783">2610.06783</a>) had already undermined two of the four hypotheses the field treats as its pillars, leaving the orthogonal vectors hypothesis as the last one standing.</p><p>Quantum complexity had a parallel result. On 9 December Guo, Cheng, Rebentrost and Pan posted sub-exponential, polynomial-space classical algorithms that estimate ground-state energies of local Hamiltonians to a small constant fraction of the total interaction strength, which they say refutes the quantum gap ETH (<a href="https://arxiv.org/abs/2612.15446">2612.15446</a>); it drew 113 scites, the highest count in our records. Quanta also notes new preprints on factoring, discrete logarithms and structured lattices, the problems on which today’s public-key cryptography and the best-known quantum speedups rest.</p><p>The researchers Quanta interviewed accept the results and differ mainly on how far they reach. Russell Impagliazzo says the field is back to square one and expects the orthogonal vectors hypothesis to fall by spring. Daniel Lokshtanov now gives P = NP at least a one per cent chance and calls the AI-found algorithm inhuman. Ryan O’Donnell describes OpenAI’s method as a translation to computing a matrix permanent and says the related problems stand or fall together. “We have to reevaluate all our beliefs,” says Virginia Vassilevska Williams. Emanuele Viola expects most of the many conjectures in cryptography to fall but sees no immediate security problem, and Ryan Williams thinks it will take at least a year or two before a safe new foundation for hardness is clear.</p><p>For quantum information, it is worth rereading the conditional separations between quantum and classical algorithms and check which ones lean on ETH-type assumptions. Watch for the orthogonal vectors hypothesis, for any extension of the new techniques to factoring or discrete logarithms, and for independent write-ups of the October algorithms. Anthropic, which makes Claude, is a party to this story; we have no information about its result beyond the public reporting.</p></div></article><div class="seconds"><article class="second"><div class="label kicker">Cryptography</div><h3>Meta sets the end of 2027 for its post-quantum migration, and Go stops defaulting to 256-bit curves</h3><div class="meta"><a class="mono" href="https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/">Meta Engineering · Go blog</a></div><p>Three days after Microsoft, Meta said it will finish its planned post-quantum mitigations by the end of 2027, starting with critical systems, and will move authentication (certificates, software signatures, hardware trust anchors) forward together with encryption (<a href="https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/">Meta</a>). It will deploy ML-KEM and ML-DSA in hybrids, and move from P-256 to P-384 where a hybrid is not possible. Its stated reason is that AI-assisted cryptanalysis has reduced the security margins of current standards. Meta cites the US agencies’ statement that this is not an immediate, widespread threat, and an independent assessment that finds Anthropic’s lattice attack impractical at current ML-KEM and ML-DSA parameters. WhatsApp already uses a hybrid at the transport layer, and hybrid end-to-end encryption has started on one-to-one chats. The Go team took a similar step on 17 December: TLS 1.3 clients now send only X25519MLKEM768 and P-384 key shares and prefer P-384 and P-521 over X25519 and P-256, at a client CPU cost of 26–175% depending on the server (<a href="https://go.dev/blog/go-256ecc-pqc">Go blog</a>).</p></article><article class="second"><div class="label kicker">Policy · Canada</div><h3>Canada proposes CAD 200 million for phase 2 of its Quantum Champions programme</h3><div class="meta"><a class="mono" href="https://www.canada.ca/en/innovation-science-economic-development/news/2026/12/canada-advances-to-next-phase-of-quantum-champions-program-to-strengthen-sovereign-computing-capabilities.html">Government of Canada · Quantum Computing Report</a></div><p>Ministers Evan Solomon and Mélanie Joly announced up to CAD 200 million (about USD 139 million) to keep domestic quantum-hardware companies in Canada and scale them toward fault-tolerant systems, under the country’s Defence Industrial Strategy (<a href="https://www.canada.ca/en/innovation-science-economic-development/news/2026/12/canada-advances-to-next-phase-of-quantum-champions-program-to-strengthen-sovereign-computing-capabilities.html">Government of Canada</a>; <a href="https://quantumcomputingreport.com/canada-announces-proposed-200m-cad-139-2m-usd-phase-2-of-the-canadian-quantum-champions-program/">Quantum Computing Report</a>). Only companies that completed phase 1 are eligible: that phase gave up to CAD 92 million to Anyon Systems, Nord Quantique, Photonic and Xanadu, paid out against milestones assessed by the National Research Council. Intake and negotiations start in early 2027.</p></article></div></div><aside class="rail"><section><h2>Deadline watch</h2><ul class="dl"><li><span class="cd urgent"><b>2</b>days</span><span><strong><a href="https://les-houches-ftqc-workshop.alice-bob.com/">Les Houches FTQC workshop</a></strong>: application deadline (talk title and abstract) <span class="muted mono">Thu 24 Dec</span></span></li><li><span class="cd urgent"><b>6</b>days</span><span><strong><a href="https://2027.programmingconference.org/home/qp-2027">QP 2027 (quantum programming workshop)</a></strong>: submission deadline, extended from 14 December <span class="muted mono">Mon 28 Dec</span></span></li><li><span class="cd soon"><b>9</b>days</span><span><strong><a href="https://qipconference.org/2027/registration/">QIP 2027</a></strong>: early-bird registration closes (moved from 20 December) <span class="muted mono">Thu 31 Dec</span></span></li><li><span class="cd soon"><b>12</b>days</span><span><strong><a href="https://uwaterloo.ca/institute-for-quantum-computing/useqip">USEQIP 2027 (IQC Waterloo)</a></strong>: applications from undergraduates (references by 6 January) <span class="muted mono">Sun 3 Jan</span></span></li><li><span class="cd soon"><b>17</b>days</span><span><strong><a href="https://bristol.ac.uk/qet-labs/events/bqit-workshop/">BQIT:27</a></strong>: early-bird tickets close (in-person and virtual access) <span class="muted mono">Fri 8 Jan</span></span></li><li><span class="cd soon"><b>19</b>days</span><span><strong><a href="https://www.getpaperpilot.com/deadlines/theory-conferences.html">ISIT 2027</a></strong>: paper deadline (tentative, per deadline trackers; no official CFP found) <span class="muted mono">Sun 10 Jan</span></span></li></ul></section><section class="convo"><h2>The conversation</h2><ul><li><span class="label kicker">Hacker News · 223 points</span><a href="https://news.ycombinator.com/item?id=50984249"><b>yubikey-agent, now with post-quantum SSH keys</b></a> Valsorda’s release puts hybrid ML-DSA SSH keys on YubiKeys. Commenters argue over whether ML-DSA-44 is enough when RSA-4096 is still around, ask why hardware vendors do not offer SLH-DSA, and dispute whether the US advisory singled out 256-bit curves; Valsorda replies that 128-bit security is sensible against generic attacks.</li><li><span class="label kicker">Go blog</span><a href="https://go.dev/blog/go-256ecc-pqc"><b>Go, 256-bit ECC, and post-quantum cryptography</b></a> Valsorda and Patel explain each change in Go’s cryptography defaults since the December NSA advisory, including an ML-DSA-44 co-signature on the module checksum database, and give the CPU cost of dropping X25519 and P-256 key shares.</li><li><span class="label kicker">Filippo Valsorda</span><a href="https://words.filippo.io/yubikey-agent-pqc/"><b>yubikey-agent, now with post-quantum SSH keys</b></a> The post explains why no single key type is right today. Valsorda says he does not like hybrid keys for authentication but uses them while elliptic curves still have some time left, because a hardware-bound half means an attacker has to compromise the computer and break the weaker algorithm. Yubico sent him beta hardware.</li><li><span class="label kicker">Shtetl-Optimized</span><a href="https://scottaaronson.blog/?p=10506"><b>Dispatches (updated 21 December)</b></a> Aaronson’s updates point to an 11-minute This American Life segment, built on an interview with Dana Moshkovitz Aaronson, about OpenAI’s Unique Games proof, and to a podcast he recorded with SMBC’s Zach Weinersmith.</li></ul></section></aside></div><section class="dept" id="trending"><div class="flag"><h2>Trending</h2><span class="label muted">share of each listing, 15 listings</span></div><div class="trends"></div><div class="tgrid"><div class="trow thead"><span class="label">Subfield</span><span class="label">last 15 listings</span><span class="label">today</span><span class="label">share, 5 listings</span><span class="label">scites/paper</span><span class="label">top-10 slots</span><span class="label">cross-listed</span></div><div class="trow"><span class="tname">Many-body &amp; dynamics</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,7.8 8.1,9.5 14.3,9.6 20.4,5.0 26.6,9.0 32.7,10.5 38.9,9.8 45.0,9.6 51.1,8.9 57.3,9.5 63.4,8.4 69.6,11.8 75.7,9.6 81.9,6.2 88.0,8.5 88.0,20" class="spark-area"/><polyline points="2.0,7.8 8.1,9.5 14.3,9.6 20.4,5.0 26.6,9.0 32.7,10.5 38.9,9.8 45.0,9.6 51.1,8.9 57.3,9.5 63.4,8.4 69.6,11.8 75.7,9.6 81.9,6.2 88.0,8.5" class="spark-line"/><circle cx="88.0" cy="8.5" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">33% ▸</span><span class="mono">6</span><span class="mono">83/340</span><span class="mono">46%</span></div><div class="trow"><span class="tname">Optics &amp; AMO</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,5.0 8.1,6.6 14.3,10.3 20.4,11.0 26.6,6.0 32.7,7.3 38.9,8.7 45.0,5.8 51.1,10.7 57.3,10.1 63.4,11.0 69.6,5.2 75.7,10.0 81.9,5.8 88.0,9.5 88.0,20" class="spark-area"/><polyline points="2.0,5.0 8.1,6.6 14.3,10.3 20.4,11.0 26.6,6.0 32.7,7.3 38.9,8.7 45.0,5.8 51.1,10.7 57.3,10.1 63.4,11.0 69.6,5.2 75.7,10.0 81.9,5.8 88.0,9.5" class="spark-line"/><circle cx="88.0" cy="9.5" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">21% ▸</span><span class="mono">3</span><span class="mono">28/340</span><span class="mono">28%</span></div><div class="trow"><span class="tname">Algorithms &amp; complexity</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,9.1 8.1,10.1 14.3,6.4 20.4,13.0 26.6,7.1 32.7,9.2 38.9,5.0 45.0,9.9 51.1,7.5 57.3,5.2 63.4,7.5 69.6,9.2 75.7,5.5 81.9,11.7 88.0,10.5 88.0,20" class="spark-area"/><polyline points="2.0,9.1 8.1,10.1 14.3,6.4 20.4,13.0 26.6,7.1 32.7,9.2 38.9,5.0 45.0,9.9 51.1,7.5 57.3,5.2 63.4,7.5 69.6,9.2 75.7,5.5 81.9,11.7 88.0,10.5" class="spark-line"/><circle cx="88.0" cy="10.5" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">20% ▸</span><span class="mono">10</span><span class="mono">118/340</span><span class="mono">19%</span></div><div class="trow"><span class="tname">Devices &amp; hardware</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,7.9 8.1,6.5 14.3,11.3 20.4,10.1 26.6,9.1 32.7,8.4 38.9,7.2 45.0,7.2 51.1,7.4 57.3,5.0 63.4,10.1 69.6,10.5 75.7,7.9 81.9,11.7 88.0,8.7 88.0,20" class="spark-area"/><polyline points="2.0,7.9 8.1,6.5 14.3,11.3 20.4,10.1 26.6,9.1 32.7,8.4 38.9,7.2 45.0,7.2 51.1,7.4 57.3,5.0 63.4,10.1 69.6,10.5 75.7,7.9 81.9,11.7 88.0,8.7" class="spark-line"/><circle cx="88.0" cy="8.7" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">20% ▸</span><span class="mono">6</span><span class="mono">48/340</span><span class="mono">29%</span></div><div class="trow"><span class="tname">Information theory</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,11.2 8.1,8.4 14.3,5.0 20.4,8.9 26.6,6.2 32.7,12.2 38.9,11.9 45.0,9.9 51.1,9.0 57.3,9.1 63.4,5.4 69.6,8.0 75.7,9.0 81.9,5.5 88.0,6.0 88.0,20" class="spark-area"/><polyline points="2.0,11.2 8.1,8.4 14.3,5.0 20.4,8.9 26.6,6.2 32.7,12.2 38.9,11.9 45.0,9.9 51.1,9.0 57.3,9.1 63.4,5.4 69.6,8.0 75.7,9.0 81.9,5.5 88.0,6.0" class="spark-line"/><circle cx="88.0" cy="6.0" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">19% ▲</span><span class="mono">6</span><span class="mono">62/340</span><span class="mono">21%</span></div><div class="trow"><span class="tname">Error correction</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,8.1 8.1,8.9 14.3,6.2 20.4,13.0 26.6,11.8 32.7,7.9 38.9,12.0 45.0,6.6 51.1,5.0 57.3,7.8 63.4,10.4 69.6,11.6 75.7,8.7 81.9,9.2 88.0,10.3 88.0,20" class="spark-area"/><polyline points="2.0,8.1 8.1,8.9 14.3,6.2 20.4,13.0 26.6,11.8 32.7,7.9 38.9,12.0 45.0,6.6 51.1,5.0 57.3,7.8 63.4,10.4 69.6,11.6 75.7,8.7 81.9,9.2 88.0,10.3" class="spark-line"/><circle cx="88.0" cy="10.3" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">14% ▸</span><span class="mono">11</span><span class="mono">144/340</span><span class="mono">11%</span></div><div class="trow"><span class="tname">Communication &amp; crypto</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,8.2 8.1,10.3 14.3,10.5 20.4,13.2 26.6,10.8 32.7,11.7 38.9,8.2 45.0,8.0 51.1,11.3 57.3,12.1 63.4,11.3 69.6,5.0 75.7,9.2 81.9,12.4 88.0,7.0 88.0,20" class="spark-area"/><polyline points="2.0,8.2 8.1,10.3 14.3,10.5 20.4,13.2 26.6,10.8 32.7,11.7 38.9,8.2 45.0,8.0 51.1,11.3 57.3,12.1 63.4,11.3 69.6,5.0 75.7,9.2 81.9,12.4 88.0,7.0" class="spark-line"/><circle cx="88.0" cy="7.0" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">12% ▸</span><span class="mono">7</span><span class="mono">36/340</span><span class="mono">6%</span></div><div class="trow"><span class="tname">Sensing &amp; metrology</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,13.3 8.1,11.3 14.3,11.9 20.4,13.3 26.6,9.5 32.7,10.5 38.9,9.8 45.0,11.1 51.1,10.8 57.3,12.0 63.4,10.8 69.6,9.1 75.7,9.6 81.9,12.6 88.0,5.0 88.0,20" class="spark-area"/><polyline points="2.0,13.3 8.1,11.3 14.3,11.9 20.4,13.3 26.6,9.5 32.7,10.5 38.9,9.8 45.0,11.1 51.1,10.8 57.3,12.0 63.4,10.8 69.6,9.1 75.7,9.6 81.9,12.6 88.0,5.0" class="spark-line"/><circle cx="88.0" cy="5.0" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">10% ▸</span><span class="mono">4</span><span class="mono">18/340</span><span class="mono">23%</span></div><div class="trow"><span class="tname">Foundations</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,5.0 8.1,8.8 14.3,11.6 20.4,9.9 26.6,6.6 32.7,10.8 38.9,10.2 45.0,10.5 51.1,10.5 57.3,14.2 63.4,10.4 69.6,11.6 75.7,8.7 81.9,11.1 88.0,12.7 88.0,20" class="spark-area"/><polyline points="2.0,5.0 8.1,8.8 14.3,11.6 20.4,9.9 26.6,6.6 32.7,10.8 38.9,10.2 45.0,10.5 51.1,10.5 57.3,14.2 63.4,10.4 69.6,11.6 75.7,8.7 81.9,11.1 88.0,12.7" class="spark-line"/><circle cx="88.0" cy="12.7" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">10% ▸</span><span class="mono">5</span><span class="mono">25/340</span><span class="mono">14%</span></div><div class="trow"><span class="tname">Classical simulation</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,16.2 8.1,12.5 14.3,14.2 20.4,8.7 26.6,5.0 32.7,13.6 38.9,6.5 45.0,11.0 51.1,13.0 57.3,16.3 63.4,11.3 69.6,12.3 75.7,6.3 81.9,9.5 88.0,9.1 88.0,20" class="spark-area"/><polyline points="2.0,16.2 8.1,12.5 14.3,14.2 20.4,8.7 26.6,5.0 32.7,13.6 38.9,6.5 45.0,11.0 51.1,13.0 57.3,16.3 63.4,11.3 69.6,12.3 75.7,6.3 81.9,9.5 88.0,9.1" class="spark-line"/><circle cx="88.0" cy="9.1" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">8% ▲</span><span class="mono">10</span><span class="mono">35/340</span><span class="mono">23%</span></div><div class="trow"><span class="tname">Quantum learning</span><svg class="spark" viewBox="0 0 90 22" width="90" height="22" aria-hidden="true"><polygon points="2,20 2.0,9.4 8.1,15.4 14.3,12.9 20.4,10.8 26.6,7.8 32.7,12.9 38.9,7.2 45.0,15.8 51.1,11.8 57.3,5.0 63.4,14.6 69.6,14.4 75.7,13.9 81.9,15.6 88.0,12.6 88.0,20" class="spark-area"/><polyline points="2.0,9.4 8.1,15.4 14.3,12.9 20.4,10.8 26.6,7.8 32.7,12.9 38.9,7.2 45.0,15.8 51.1,11.8 57.3,5.0 63.4,14.6 69.6,14.4 75.7,13.9 81.9,15.6 88.0,12.6" class="spark-line"/><circle cx="88.0" cy="12.6" r="2.6" class="spark-dot"/></svg><span class="mono">—</span><span class="mono">5% ▼</span><span class="mono">7</span><span class="mono">22/340</span><span class="mono">22%</span></div></div></section><section class="dept" id="news"><div class="flag"><h2>Industry &amp; Startups</h2><span class="label muted">since Monday</span></div><div class="news"><article class="item "><div><div class="label kicker">Funding · United States</div><h3>DOE’s FY 2027 solicitation opens quantum tracks from routing to nuclear physics</h3></div><div><p>The Office of Science’s continuation solicitation (DE-FOA-0003665) spreads about $400 million across six programme offices until 30 September 2027. The quantum tracks include routing protocols (ASCR: up to $500,000 a year for three years, at most two awards, pre-applications by 10 January), bioimaging and sensing (BER: pre-applications due today, 22 December), materials and molecular QIS in Basic Energy Sciences, plasma QIS and, for FY 2028, high-energy and nuclear physics. ASCR and BES exclude new qubit candidates, QKD and cryptanalysis, and national labs can take part only as subrecipients.</p><div class="src"><a href="https://quantumcomputingreport.com/u-s-department-of-energy-fy-2027-open-solicitation-funds-quantum-routing-materials-bioimaging-and-nuclear-physics-qis/">Quantum Computing Report</a></div></div></article><article class="item "><div><div class="label kicker">Deals</div><h3>Pasqal sells a 140-qubit Orion Gamma to Vietnam’s FPT</h3></div><div><p>A seven-year agreement puts the neutral-atom system in FPT’s AI Factory, next to its GPUs, with operation expected in 2027 and quantum computing offered as a service across Asia. It is Pasqal’s first commercial sale in Asia and Vietnam’s first machine above 100 qubits. No price was given. The Quantum Insider’s headline says “100+ qubits”, but its article body gives 140.</p><div class="src"><a href="https://quantumcomputingreport.com/pasqal-and-fpt-corporation-sign-seven-year-agreement-to-deploy-140-qubit-orion-gamma-system-in-vietnam/">Quantum Computing Report</a> · <a href="https://thequantuminsider.com/2026/12/21/pasqal-and-fpt-to-deploy-100-qubit-quantum-computer-in-vietnam/">The Quantum Insider</a></div></div></article><article class="item "><div><div class="label kicker">Funding · Finland</div><h3>€9 million for a QPU with its control electronics at 10 mK</h3></div><div><p>The Technology Industries of Finland Centennial Foundation gives SQLab, a consortium of Aalto, VTT and Oulu, €9 million over five years to build an autonomous processor that places control, readout, memory and error-correction logic next to the qubits at about 10 millikelvin, removing room-temperature cabling. VTT leads fabrication and 3D packaging at Micronova. In a separate deal, SemiQon licensed VTT’s chip-scale electronic coolers, stacks of silicon chips with energy-filtering tunnel junctions that are meant to replace the helium-3 stage of a dilution refrigerator.</p><div class="src"><a href="https://quantumcomputingreport.com/finlands-sqlab-receives-e9-million-9-6-million-usd-to-develop-3d-packaged-autonomous-qpu-operating-at-10-millikelvin/">SQLab (QCR)</a> · <a href="https://quantumcomputingreport.com/semiqon-licenses-exclusive-rights-from-vtt-to-commercialize-chip-scale-electrical-cryo-coolers/">SemiQon (QCR)</a></div></div></article></div><div class="briefs"><b>Briefs</b><ul><li>OQI, Google, Microsoft, NVIDIA and JPMorganChase catalogue 24 super-quadratic speedups (<a href="https://quantumcomputingreport.com/open-quantum-institute-google-quantum-ai-microsoft-and-nvidia-catalog-24-super-quadratic-advantage-regimes/">Quantum Computing Report</a>)</li><li>Seoul budgets 14.3 billion won for quantum in 2027 (<a href="https://thequantuminsider.com/2026/12/21/seoul-14-3-billion-won-quantum-industry-investment-2027/">The Quantum Insider</a>)</li><li>Andhra Pradesh was to unveil India’s first domestically designed quantum chip on 21 December (<a href="https://thequantuminsider.com/2026/12/21/india-first-domestically-designed-quantum-chip-amaravati/">The Quantum Insider</a>)</li></ul></div></section><section class="dept" id="calendar"><div class="flag"><h2>Conferences</h2><span class="label muted">refreshed Mon 21 Dec</span></div><div class="cal"><div class="ev"><span class="when">24 Jan–27 Jan 2027</span><span><strong><a href="https://www.siam.org/conferences-events/siam-conferences/soda27/">SODA 2027</a></strong>, Philadelphia · Sheraton Philadelphia Downtown; early registration and hotel reservation close 21 December (official page reread 21 December); travel-support applications closed 26 October</span></div><div class="ev"><span class="when">25 Jan–29 Jan 2027</span><span><strong><a href="https://www.ipam.ucla.edu/programs/workshops/the-quantum-monte-carlo-sign-problem-structure-complexity-and-new-directions/">IPAM workshop: The Quantum Monte Carlo Sign Problem: Structure, Complexity, and New Directions</a></strong>, IPAM, UCLA, Los Angeles · organisers B. Clark, I. Hen, E. Huffman, J. Lu, N. Prokof’ev; poster session, with a call sent to registered participants; applications and funding requests received by 16 November got fullest consideration (25 November); page unchanged on 21 December</span></div><div class="ev"><span class="when">1 Feb–2 Feb 2027</span><span><strong><a href="https://swissquantumdays.ch/home-2/swiss-quantum-winter-school-2027/">Swiss Quantum Winter School 2027</a></strong>, Hotel Terrace, Engelberg · second edition, for first-year PhD and master’s students; lecturers now listed (Afzelius, del Rio, Hofmann, Kienzler, Grimm, Sonner); no fee, registration or application deadline posted (17 December)</span></div><div class="ev"><span class="when">3 Feb–5 Feb 2027</span><span><strong><a href="https://swissquantumdays.ch/sqd2027/">Swiss Quantum Days 2027</a></strong>, Hotel Terrace, Engelberg · fifth edition; keynote Elham Kashefi, invited talks include Zoë Holmes and Jean-Philippe Brantut (EPFL), Rachel Grange (ETH), Martino Poggio (Basel) and Romain Vasseur (Geneva); scientific co-chairs Renner and Treutlein; NCCR Precision and NCCR SPIN overviews by Home and Zumbühl; no registration, fee or poster deadline posted as of 18 December (page reread)</span></div><div class="ev"><span class="when">8 Feb–12 Feb 2027</span><span><strong><a href="https://www.ipam.ucla.edu/programs/workshops/random-quantum-hamiltonians-physics-computation-and-complexity/?tab=application-registration">IPAM workshop: Random Quantum Hamiltonians: Physics, Computation, and Complexity</a></strong>, IPAM, UCLA, Los Angeles · organisers include Anschuetz, Anshu, Gamarnik, Kiani, Milekhin and L. Zhou; registration open until capacity (fees $25–100, remote $10); financial-support applications closed (reconfirmed 21 December)</span></div><div class="ev"><span class="when">14 Feb–17 Feb 2027</span><span><strong><a href="https://www.we-heraeus-stiftung.de/veranstaltungen/quantum-entanglement-new-concepts-and-opportunities">Quantum Entanglement: New Concepts and Opportunities (WE-Heraeus seminar)</a></strong>, Physikzentrum Bad Honnef · 879th WE-Heraeus seminar, organisers Brecht, Denker and Weinbrenner; no fee, the foundation covers full board; everyone except invited speakers must apply, by 9 December (application page reread 25 November; page shows no new dates on 21 December)</span></div><div class="ev"><span class="when">15 Feb–26 Feb 2027</span><span><strong><a href="https://indico.cern.ch/event/1739438/overview">CERN TH-Institute on Quantum Sensing, Simulation and Computation</a></strong>, CERN, Geneva · two focus weeks (sensing; simulation and computation) with 2–3 talks a day; chairs include Murgui, Rico Ortega, Kopp, Grossi, Vallecorsa and Zache; invited speakers include Wallraff, Zoller, Markus Müller and Spannowsky; the application form opened 3 November and closed 15 December, a deadline this paper had not listed (21 December)</span></div><div class="ev"><span class="when">15 Feb–19 Feb 2027</span><span><strong><a href="https://indico.yukawa.kyoto-u.ac.jp/event/91/">STQI 2027, Kyoto Workshop on Stochastic Thermodynamics and Quantum Information</a></strong>, Yukawa Institute for Theoretical Physics, Kyoto · chairs include Tajima, Van Vu, Kolchinsky and Ito; speakers include Sagawa, Marvian, Faist and Pekola; talk applications closed 26 November; poster applications (waitlist) by 12 January, attendance-only registration by 31 January, free; places may fill earlier (16 December)</span></div><div class="ev"><span class="when">20 Feb–26 Feb 2027</span><span><strong><a href="https://qipconference.org/2027/">QIP 2027</a></strong>, University Cultural Centre, Singapore · registration open; early-bird rate until 31 December, registration closes 20 January (reconfirmed 22 December); accepted talks are listed and a draft programme is posted; posters closed 7 December (extended from 4 December) and financial-support applications on 8 December; support decisions were announced on 18 December</span></div><div class="ev"><span class="when">1 Mar–6 Aug 2027</span><span><strong><a href="https://simons.berkeley.edu/programs/quantum-sprint">Simons Institute programme: A Quantum Sprint</a></strong>, Berkeley · co-chairs Natarajan and Vazirani; workshops now dated and open for registration: boot camp 1–5 March, Quantum Computation in the Age of AI 15–19 March, Experimental Focus Fortnight 19–30 April; break 3–14 May; the long-term visitor call now lists only a spring 2028 programme, with no deadline for this one (17 December)</span></div><div class="ev"><span class="when">Mon 15 Mar 2027</span><span><strong><a href="https://2027.programmingconference.org/home/qp-2027">QP 2027, quantum programming workshop</a></strong>, Kyoto (with Programming 2027) · 4th QP workshop on 15 March within Programming 2027; submission deadline moved from 14 to 28 December 2026 (AoE); author notification now 25 January (22 December)</span></div><div class="ev"><span class="when">22 Mar–26 Mar 2027</span><span><strong><a href="https://liftconference.org/">LIFT 2027, Leaning Into Fault Tolerance</a></strong>, Scuola Normale Superiore, Pisa · organised by Planckian, advisory committee V. Giovannetti and L. Lami; invited speakers include Lloyd, Terhal, Campbell, Eisert, Plenio, Viola, H.-Y. Huang and Roffe; contributed-talk and poster abstracts extended to 11 January 2027; registration €200, opening in early February 2027, and required of presenters too (14 December)</span></div><div class="ev"><span class="when">22 Mar–26 Mar 2027</span><span><strong><a href="https://www.ndss-symposium.org/ndss2027/submissions/cfp-qsec/">QSec 2027, Quantum Security and Privacy Workshop (with NDSS)</a></strong>, Grand InterContinental Parnas, Seoul · one day within NDSS week: the call says 22 March, the NDSS programme lists Friday 26 March; the call now gives 22 March as the workshop day; papers of up to 12 pages due 12 January (moved from 8 January), notification 2 February, submission site opening soon (22 December); topics include QKD, post-quantum cryptography and the security of cloud quantum computing (17 December)</span></div><div class="ev"><span class="when">31 Mar–2 Apr 2027</span><span><strong><a href="https://www.nqcc.ac.uk/quantum-computing-scalability-conference-2027/">NQCC Scalability Conference 2027</a></strong>, Oxford · poster session on the evening of 1 April, with two posters offered a talk slot; poster expressions of interest go through registration, closing date not given (22 December); standard ticket now £300, dinner £50</span></div><div class="ev"><span class="when">5 Apr–9 Apr 2027</span><span><strong><a href="https://indico.global/event/18281/">Ghent Computational Seminar on PEPS</a></strong>, Saint Peter’s Abbey, Ghent · tensor networks for two-dimensional quantum systems; organisers De Meyer, Naravane, Haegeman, Van Acoleyen and Verstraete; registration open until 31 January, €150 (16 December)</span></div><div class="ev"><span class="when">11 Apr–16 Apr 2027</span><span><strong><a href="https://www.aps.org/events/2027/summit">APS Global Physics Summit</a></strong>, Atlanta · abstract deadline was 29 October; early-bird registration closes 25 February, 23:59 (reconfirmed 25 November); APS membership required to register</span></div><div class="ev"><span class="when">25 Apr–30 Apr 2027</span><span><strong><a href="https://les-houches-ftqc-workshop.alice-bob.com/">Les Houches workshop: Fault-tolerant quantum computing, theory and current state of play (2nd edition)</a></strong>, École de Physique des Houches · about seventy participants, half academic and half industrial, selected from talk abstracts due 24 December; free, with room and meals, travel at own cost; co-organised by Alice &amp; Bob (J. Guillaud) and PStash (N. Sangouard); invited speakers Brandão (AWS), F. Chen, Delfosse (IonQ), Litinski, Schindler, Terhal, Wallraff, Leverrier, Earl Campbell (now listed with Google) and Aleksander Kubica (Yale), plus sessions on AI in fault-tolerance research; detailed programme still to follow; 24 December application deadline reconfirmed (22 December; no time zone given)</span></div><div class="ev"><span class="when">26 Apr–28 Apr 2027</span><span><strong><a href="https://bristol.ac.uk/qet-labs/events/bqit-workshop/">BQIT:27, Bristol Quantum Information Technologies Workshop</a></strong>, University of Bristol (in person and online) · fourteenth edition, run by QET Labs; registration open: early-bird tickets close 8 January, hybrid tickets 9 April, virtual tickets (£20, free option available) 22 April; poster abstracts by 12 March, 23:59 GMT (22 December)</span></div><div class="ev"><span class="when">31 May–18 Jun 2027</span><span><strong><a href="https://bernoulli.epfl.ch/programs/quantum-designs-stark-units-and-hilberts-12th-problem/">Quantum Designs, Stark Units and Hilbert’s 12th Problem (SIC-POVMs)</a></strong>, Bernoulli Center, EPFL, Lausanne · external programme organised by H. Darmon, E. King, J. Lagarias and D. Solomon; SIC-POVMs, Stark conjectures and frame theory; no application deadline posted (25 November)</span></div><div class="ev"><span class="when">31 May–11 Jun 2027</span><span><strong><a href="https://uwaterloo.ca/institute-for-quantum-computing/useqip">USEQIP 2027, undergraduate school on experimental quantum information</a></strong>, Institute for Quantum Computing, Waterloo · 30 places, aimed at students about one year from finishing their undergraduate degree; free, with travel bursaries; applications by 3 January, references by 6 January, late applications not considered (17 December)</span></div><div class="ev"><span class="when">6 Jun–11 Jun 2027</span><span><strong><a href="https://acm-stoc.org/stoc2027/">STOC 2027 / FCRC</a></strong>, Atlanta · 6–10 June plus a TCS+AI day on 11 June; paper deadline was 2 November, videos 17 November; notification 1 February; workshop proposals due 1 April; early registration and hotel deadlines TBA (25 November)</span></div><div class="ev"><span class="when">6 Jun–11 Jun 2027</span><span><strong><a href="https://www.houches-school-physics.com/program/program-2027/program-2027-1733272.kjsp">Les Houches: Quantum NEST, quantum information and dynamics</a></strong>, Les Houches · mainly for master’s and PhD students; still on the 2027 programme, no application deadline posted (17 December)</span></div><div class="ev"><span class="when">6 Jun–11 Jun 2027</span><span><strong><a href="https://qec-conference.org/2027/">QEC27, 9th International Conference on Quantum Error Correction</a></strong>, Campus des Cordeliers, Sorbonne Université, Paris · tutorials on 6 June, conference 7–11 June; contributed talks due Friday 22 January 2027, 23:59 AoE, with the full call still “published here shortly”; no registration or poster dates yet (call page reread 22 December)</span></div><div class="ev"><span class="when">6 Jun–10 Jun 2027</span><span><strong><a href="https://www.optica.org/events/topical_meetings/quantum/">Optica Quantum 2.0</a></strong>, Bella Center, Copenhagen · paper submissions close 9 February, 13:30 (reconfirmed 25 November); no fees or early-bird date posted; registration until 1 June per quantum.info</span></div><div class="ev"><span class="when">10 Jun–11 Jun 2027</span><span><strong><a href="https://sites.google.com/view/qcs2027/">QCS 2027, ACM SIGARCH Conference on Quantum Computing and Systems</a></strong>, Atlanta (with FCRC 2027) · architecture, QEC, compilation and hybrid systems; official submission page gives abstracts 15 January, full papers 22 January and notification 8 March; the submission site is “coming soon” and no time zone is stated (17 December)</span></div><div class="ev"><span class="when">13 Jun–18 Jun 2027</span><span><strong><a href="https://swissmaprs.ch/events/phases-of-open-quantum-systems-complexity-learnability-and-error-correction/">Phases of open quantum systems: complexity, learnability and error correction</a></strong>, SwissMAP Research Station, Les Diablerets · SwissMAP workshop (Gopalakrishnan, Vasseur, C. Zhang); registration on indico.global/event/16590 ran from 2 to 19 November and is now closed (15 December)</span></div><div class="ev"><span class="when">14 Jun–25 Jun 2027</span><span><strong><a href="https://representationtheory.ca/qstart2027/">QSTART 2027 summer school (algorithms and representation theory)</a></strong>, University of Ottawa · organisers Lauda, Savage and Z. Wang; instructors B. Coecke, S. Cui, S. Rayan, Z. Wang; no application or funding deadline posted (25 November)</span></div><div class="ev"><span class="when">20 Jun–9 Jul 2027</span><span><strong><a href="https://www.benasque.org/">Benasque: Quantum Information 2027</a></strong>, Benasque · organisers I. Cirac and A. Ekert; listed on the Benasque front page without an event page or application deadline (17 December)</span></div><div class="ev"><span class="when">21 Jun–25 Jun 2027</span><span><strong><a href="https://qsimconference.org/">QSim 2027</a></strong>, McKimmon Center, NC State University, Raleigh · no abstract, registration or travel-grant dates posted as of 22 December (home page reread; no call subpage yet)</span></div><div class="ev"><span class="when">5 Jul–9 Jul 2027</span><span><strong><a href="https://qplconference.org/">QPL 2027, 24th International Conference on Quantum Physics and Logic</a></strong>, University of Southern Denmark, Odense · hosted by the Centre for Quantum Mathematics; abstracts due 12 February and papers 19 February (AoE), notification 2 April; posters by 3-page summary; registration not open yet (17 December); quantum.info gives 1 March for abstracts, but the official page has 12 February</span></div><div class="ev"><span class="when">5 Jul–9 Jul 2027</span><span><strong><a href="https://2027.icalp.org/">ICALP 2027</a></strong>, Jagiellonian University, Kraków · Track A submissions due 10 February (AoE), notification 20 April; Track B second round also due 10 February, rebuttal 1–5 April; early registration still TBA (22 December)</span></div><div class="ev"><span class="when">11 Jul–16 Jul 2027</span><span><strong><a href="https://www.grc.org/quantum-sensing-conference/2027/">Gordon Research Conference: Quantum Sensing</a></strong>, Les Diablerets · applications by 13 June (reconfirmed 22 December); graduate seminar 10–11 July needs a separate application by 12 June, with speaker abstracts by 4 April; apply early, meetings can fill</span></div><div class="ev"><span class="when">19 Jul–22 Jul 2027</span><span><strong><a href="https://computationalcomplexity.org/">CCC 2027, Computational Complexity Conference</a></strong>, University of Washington, Seattle · chair Swastik Kopparty; call for papers posted, submissions due 5 February 2027 (reconfirmed 1 December)</span></div><div class="ev"><span class="when">2 Aug–27 Aug 2027</span><span><strong><a href="https://august2027.conf.leshouches.science/">Les Houches school: Adaptive Measurements and Dissipation Engineering in Quantum Systems</a></strong>, Les Houches · organisers Devoret, Huard and Pop; mainly for PhD students and postdocs, places limited; the school now has its own site, with applications due Monday 15 February and registration opening in early January (17 December)</span></div><div class="ev"><span class="when">9 Aug–13 Aug 2027</span><span><strong><a href="https://www.qcmc2027.com">QCMC 2027, Quantum Communication, Measurement and Computing</a></strong>, University of Ottawa · 17th QCMC; registration and abstract dates “will be announced soon” (17 December)</span></div><div class="ev"><span class="when">15 Aug–28 Aug 2027</span><span><strong><a href="https://benasque.org/2027etqm/">Entanglement and topology in interacting quantum matter</a></strong>, Benasque · organisers F. Mila (EPFL), D. Poilblanc, E. Rico Ortega and N. Schuch; abstracts due 24 July (decisions 30 July), applications due 30 July, accommodation booking until 6 August; fees €300 for two weeks, €175 for one; registration must precede abstract submission (page reread 22 December)</span></div><div class="ev"><span class="when">22 Aug–27 Aug 2027</span><span><strong><a href="https://conference.seeqa.org/">Seeking Quantum Advantage (SEEQA 2027)</a></strong>, Merton College, Oxford · invited talks only, about 150 participants, poster session with prize; programme committee includes Harrow, Babbush, Schuch, Campbell, Kashefi, Schuld and McEwen; registration opens closer to the date (mailing list on the site; 26 November)</span></div><div class="ev"><span class="when">23 Aug–27 Aug 2027</span><span><strong><a href="https://qcrypt.net/2026/2027/">QCrypt 2027</a></strong>, Vienna · venue, registration and call for papers still “in due course” on 26 November</span></div><div class="ev"><span class="when">23 Aug–27 Aug 2027</span><span><strong><a href="https://aqis-conf.org/2027">AQIS 2027</a></strong>, Tsukuba (tentative) · dates and venue from conference listings; aqis-conf.org/2027 still redirects to the 2026 page, which says only “See you at AQIS 2027” (still the 2026 page on 17 December)</span></div><div class="ev"><span class="when">28 Aug–3 Sep 2027</span><span><strong><a href="https://tqc-conference.org/2027/">TQC 2027</a></strong>, Maison MINATEC, Grenoble · dates and venue posted 18 November; tutorials on the opening weekend; on 18 December the key-dates table gained an estimated talk deadline of “early February 2027”; poster and notification dates still TBA (reread 21 December); the site is seeking sponsors; TQC 2028 goes to Sydney</span></div><div class="ev"><span class="when">13 Sep–17 Sep 2027</span><span><strong><a href="https://indico.math.cnrs.fr/event/16600/">IHP introductory school: Advances in Quantum Cryptography</a></strong>, Institut Henri Poincaré, Paris · opens the 13 September–10 December trimester; organisers Ananth, Broadbent, Chevalier and Grilo; registration is mandatory, free and open, with no closing date posted; financial-support requests by 15 March 2027 (26 November)</span></div><div class="ev"><span class="when">10 Oct–15 Oct 2027</span><span><strong><a href="https://qce.quantum.ieee.org/">IEEE Quantum Week (QCE27)</a></strong>, Atlantic Union Bank Convention Center, Raleigh, NC · no 2027 call yet (17 December; the 2027 site is in maintenance mode and the main site still leads with the 2026 edition); QCE papers are usually due in late March</span></div><div class="ev"><span class="when">11 Oct–3 Dec 2027</span><span><strong><a href="https://indico.math.cnrs.fr/event/16601/">IHP trimester workshops: Advances in Quantum Cryptography</a></strong>, Institut Henri Poincaré, Paris · three one-week workshops (11–15 Oct, 15–19 Nov, 29 Nov–3 Dec); the Indico page links the trimester registration form (event 16600) without a closing date, and quantum.info gives 15 March 2027 for registration and financial-support requests; speakers TBD (25 November)</span></div><div class="ev"><span class="when">18 Oct–22 Oct 2027</span><span><strong><a href="https://www.aps.org/events/2027/division-quantum-information-symposium-qis">APS Quantum Information Symposium (DQI)</a></strong>, Hyatt Regency New Orleans · the APS page says the call for abstracts, registration and programme are coming in early 2027 (17 December)</span></div><div class="ev"><span class="when">24 Oct–29 Oct 2027</span><span><strong><a href="https://www.birs.ca/events/2027/5-day-workshops/27w5826">Fisher Geometry for Quantum Information Theory (BIRS)</a></strong>, Banff · invitation-only BIRS workshop; the BIRS page sits behind a bot check (403 since 9 November, tried again 18 December) and web search finds no other copy, so nothing beyond the dates is confirmed</span></div><div class="ev"><span class="when">TBA</span><span><strong><a href="https://focs.computer.org/">FOCS 2027</a></strong> · October 2027 per PaperPilot, venue TBA; focs.computer.org still redirects to the 2026 edition and the 2027 address returns a 404 (22 December)</span></div></div><p class="cal-new">New this week: 22 December: the QSec workshop in Seoul moved its paper deadline from 8 to 12 January and fixed its day as 22 March. New deadlines: BQIT poster abstracts 12 March, and for the Quantum Sensing graduate seminar speaker abstracts 4 April and applications 12 June. ICALP Track B’s second round shares Track A’s 10 February deadline; QP 2027 moved its notification to 25 January; Optica Quantum 2.0 gives 12:00 US Eastern on its submission page against 13:30 on its home page. QIP (early-bird 31 December), QEC27 (talks 22 January) and the Les Houches fault-tolerance workshop (applications 24 December) are reconfirmed; QSim, TQC exact dates, Swiss Quantum Days registration and FOCS 2027 are still unpublished. 21 December (Monday refresh): TQC 2027 now gives an estimated talk deadline of early February. Added the CERN TH-Institute on Quantum Sensing, Simulation and Computation (15–26 February); its applications closed on 15 December, a deadline this paper had not listed. QIP (early-bird 31 December), QEC27 (talks 22 January), SODA (early registration today) and the Les Houches fault-tolerance workshop (applications 24 December) are reconfirmed. QSim, Swiss Quantum Days and the QEC27 call text are still unpublished; FOCS 2027 still has no page, ISIT 2027 has no official call, and quantum.info’s 2027 conference list returned a 404. 18 December: no new dates. QIP (early-bird 31 December), QEC27 (talks 22 January) and the Les Houches fault-tolerance workshop (applications 24 December) are reconfirmed; TQC 2027 deadlines, the QEC27 call text, QSim dates and Swiss Quantum Days registration are still unpublished; the BIRS page is still behind a bot check and FOCS 2027 has no page. 17 December: the Les Houches August school on adaptive measurements now has its own site, with applications due 15 February. Added USEQIP in Waterloo (applications by 3 January) and the QSec workshop in Seoul (papers by 8 January). QIP, QEC27 and Les Houches fault-tolerance deadlines are reconfirmed. No new dates at TQC, QSim, QPL, QCE27, ICALP Track B or Swiss Quantum Days; the BIRS, ISIT and FOCS 2027 pages could not be read. 16 December: QCS 2027 has put its deadlines on the official site (abstracts 15 January, papers 22 January, notification 8 March). Added the Ghent Computational Seminar on PEPS (5–9 April, registration until 31 January) and Kyoto’s STQI 2027 on stochastic thermodynamics and quantum information (15–19 February, poster applications until 12 January). QIP early-bird on 31 December and the Les Houches application deadline on 24 December are reconfirmed. No change at QEC27, TQC, QSim, QPL, QCE27 or Swiss Quantum Days; the BIRS and FOCS 2027 pages could not be read. 15 December: QIP 2027 now gives 31 December for early-bird registration, instead of 20 December. Added QPL 2027 (Odense, 5–9 July; abstracts 12 February, papers 19 February) and the ICALP 2027 Track A deadline (10 February). The Simons Quantum Sprint has dated its workshops, including Quantum Computation in the Age of AI on 15–19 March. Registration for the Les Diablerets open-systems workshop closed on 19 November, a deadline this paper had not listed. NCCR SPIN lists its annual meeting for 23–25 June without registration details. TQC 2027 deadlines, the QEC27 call text and Swiss Quantum Days registration are still unpublished, and the BIRS page is still behind a bot check. 14 December: LIFT 2027 moved its abstracts from 11 December to 11 January, and QP 2027 its submissions from 14 to 28 December.</p></section><footer class="colophon"><div class="colo-row"><p>The Quantum Daily · Vol. I No. 45 · 22 Dec 2026. Sources: arXiv quant-ph, SciRate (updated Fri 18 Dec, 10:10) and the linked news, blogs and forums. Rankings are forecasts; check the papers before citing.</p><p class="credits"><span>Execution and writing: Claude Opus 5.5</span><span>Design and upkeep: Sergi Masot-Llima</span></p></div><p class="archive-link"><a href="../archive.html">Past editions: the archive →</a></p></footer></div>
+<div class="about-page"><section class="dept about" id="about">
+<div class="flag"><h2>How to Read This Paper</h2><span class="label muted">the same in every edition</span></div>
+<div class="about-cols">
+
+<div class="about-item">
+<h3>What this is</h3>
+<p>A weekday paper on quantum computing and the quant-ph arXiv. The front page covers the most important general news and what people are discussing online. Then come the day's eight papers most likely to draw attention, a check of the previous forecast, which subfields are busy, and industry news, conferences and deadlines.</p>
+<p>It is compiled automatically by Claude, an AI model, from arXiv, SciRate, news sites, blogs and public forums. Summaries can contain mistakes, so read the source before citing it. Not affiliated with arXiv or SciRate. The public copy counts visits with GoatCounter, which sets no cookies and keeps no personal data.</p>
+</div>
+
+<div class="about-item">
+<h3>When it comes out</h3>
+<p>Each weekday by about 08:30 Swiss time. arXiv announces new listings Sunday to Thursday at 20:00 US Eastern (about 02:00 in Switzerland), so each edition covers the listing announced overnight. Monday's covers Sunday night's listing, and weekend news. On Fridays the paper is updated around 10:30 with a review of the week.</p>
+</div>
+
+<div class="about-item">
+<h3>What the ranking means</h3>
+<p><a href="https://scirate.com/arxiv/quant-ph">SciRate</a> lets researchers "scite" papers they think are worth reading. After a day or two, the scite count is a good measure of how much attention a paper gets from the community.</p>
+<p>At 8:00 the new papers have hardly any scites, so <b>Today's Papers</b> are ranked by a <i>forecast</i> of their final count. The forecast weighs the significance and novelty of the result, the track record of the authors and groups, how active the topic is, and lessons from comparing earlier forecasts with what happened. #1 is the paper we expect to be scited most. It is a forecast of attention, not a verdict on quality.</p>
+<p>The forecast learns from its record. Every morning each past forecast is scored against the real SciRate ranking, a small statistical model trained on past listings (subfield, kind of claim, authors' past record) gives a second opinion on each new paper, and confidence tags are checked against how often they came true. <b>Our record</b>, under Yesterday, Settled, shows the average number of our top five that landed in the real top five, next to the model alone and to chance.</p>
+</div>
+
+<div class="about-item">
+<h3>Confidence</h3>
+<ul class="legend">
+<li><span class="conf"><span class="dots">●●●</span> High</span> We expect it in the listing's top five.</li>
+<li><span class="conf"><span class="dots">●●○</span> Medium</span> Likely in the top ten.</li>
+<li><span class="conf"><span class="dots">●○○</span> Low–Med / Low</span> Plausible but uncertain: often a specialised or slow-burning paper we think deserves a look.</li>
+</ul>
+<p>Each pick also says <i>why</i> it is ranked where it is.</p>
+</div>
+
+<div class="about-item">
+<h3>Scite counts</h3>
+<ul class="legend">
+<li><span class="sc"><b>12</b><i>early</i></span> Count when the paper was written, a few hours after announcement. Unreliable.</li>
+<li><span class="sc"><b>47</b><i>final</i></span> Count after about a day and a half, close to settled.</li>
+<li><span class="sc"><b>31</b><i>Tue 10:10</i></span> Count read from SciRate at that time during the day; the public paper is refreshed a few times a day (<span class="sc live"><b>31</b><i>live</i></span> in the private edition, which updates instantly).</li>
+<li><span class="sc"><b>—</b><i>scites</i></span> No count yet.</li>
+</ul>
+<p>Click a count to open the paper on SciRate.</p>
+</div>
+
+<div class="about-item">
+<h3>Yesterday, Settled</h3>
+<p>Shown beside the papers, under <b>SciRate today</b> (today's ranking so far, with our predicted rank for each paper), so new counts update both. The previous listing's actual top papers by scites. <b>We said</b> is the rank we had forecast (— if we didn't rank it). The <b>scorecard</b> counts how many of our top five made the real top five and explains the misses. <b>Worth a second look</b> summarises high scorers we missed or underrated. If no counts are available yet, the section lists the previous picks instead (<i>Yesterday's Picks, Revisited</i>).</p>
+<p>On Fridays, <b>Last Week in Quantum</b> does the same for the whole week, with the forecast record for each day.</p>
+</div>
+
+<div class="about-item">
+<h3>Front page and The conversation</h3>
+<p>The lead story is the biggest general quantum story of the day, often the one people are arguing about. <b>The conversation</b> lists where the discussion happened: Hacker News threads, expert blogs, company posts, videos. We link to it and paraphrase it; a source being listed is not an endorsement.</p>
+</div>
+
+<div class="about-item">
+<h3>Trending</h3>
+<p>Every new paper is sorted into subfields (error correction, algorithms, devices, many-body, sensing and so on) by keywords in its title and abstract, so a paper can count in more than one. The small chart shows each field's share of the last 15 listings; <i>share, 5 listings</i> compares the last five with the ten before (▲ up, ▼ down); <i>scites/paper</i> is the average SciRate attention from saved counts; <i>top-10 slots</i> counts how many of each saved listing's ten most-scited papers belong to the field, which shows where the standout papers are; <i>cross-listed</i> is the share of the field's recent papers that come from other arXiv categories, a sign of interest from outside quant-ph. <span class="heat heat-rising">Rising</span> means the share grew by a quarter or more; <span class="heat heat-hot">Hot</span> marks fields where the attention or the discussion is, whatever the volume.</p>
+</div>
+
+<div class="about-item">
+<h3>Industry, deadlines, conferences</h3>
+<p><b>Industry &amp; Startups</b> covers company and funding news that matters but is not front-page material; minor items become one-line briefs, and quiet days stay short.</p>
+<p><b>Deadline watch</b> counts down the days to submission and registration deadlines in the next eight weeks, showing each event's next deadline: filled red means less than a week, tinted less than a month. <b>Conferences</b> lists upcoming meetings; the list is checked every week.</p>
+</div>
+
+</div>
+</section>
+</div>
+<script>
+/* Papers layout: while the side column next to #1 (live SciRate box + yesterday's ranking) is longer than
+   #1 and the papers stacked under it, move the next paper up from the two-column grid. Desktop only; the
+   page reads fine without this script (it then shows #1 and #2 on the left). */
+(function () {
+  function fit() {
+    var main = document.querySelector(".top-main"), aside = document.querySelector(".top-aside");
+    var stack = document.querySelector(".top-main .stack"), rest = document.getElementById("papers-rest");
+    if (!main || !aside || !stack || !rest || window.innerWidth <= 820) return;
+    var guard = 8;
+    while (guard-- > 0 && rest.firstElementChild) {
+      var next = rest.firstElementChild, free = aside.offsetHeight - main.offsetHeight;
+      if (free <= 0) break;
+      // try it in the stack (where it is wider, so shorter) and keep it if at least 40% of it fits
+      stack.appendChild(next);
+      var h = next.offsetHeight + 20;
+      if (free < 0.4 * h) { rest.insertBefore(next, rest.firstElementChild); break; }
+    }
+    if (!rest.firstElementChild) rest.hidden = true;
+  }
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+  if (window.ResizeObserver) {
+    var aside = document.querySelector(".top-aside");
+    if (aside) new ResizeObserver(run).observe(aside);
+  }
+})();
+
+</script>
+</body>
+</html>
